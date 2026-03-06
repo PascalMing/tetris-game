@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>俄罗斯方块游戏</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      #app {
+        min-height: 100vh;
+      }
+      #loading-text {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        color: white;
+        font-size: 24px;
+      }
+      #loading-text.hidden {
+        display: none;
+      }
+      .debug-info {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #4ade80;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 12px;
+        z-index: 9999;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading-text">
+        <p>正在加载游戏...</p>
+      </div>
+    </div>
+    
+    <div class="debug-info">
+      <div>时间: <span id="debug-time">--</span></div>
+      <div>状态: <span id="debug-status">加载中...</span></div>
+    </div>
+    
+    <script>
+      // 更新调试信息
+      const debugTime = document.getElementById('debug-time');
+      const debugStatus = document.getElementById('debug-status');
+      
+      function updateDebug() {
+        if (debugTime) debugTime.textContent = new Date().toLocaleTimeString();
+        if (debugStatus) debugStatus.textContent = '等待 Vue 加载...';
+      }
+      
+      updateDebug();
+      setInterval(updateDebug, 1000);
+      
+      // 检测 Vue 是否加载
+      setTimeout(function() {
+        const loadingText = document.getElementById('loading-text');
+        const debugStatusEl = document.getElementById('debug-status');
+        
+        if (loadingText && !loadingText.classList.contains('hidden')) {
+          console.error('[诊断] Vue 应用 5 秒内未加载');
+          if (debugStatusEl) {
+            debugStatusEl.textContent = '加载超时';
+            debugStatusEl.style.color = '#f87171';
+          }
+          
+          if (loadingText) {
+            loadingText.innerHTML = `
+              <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #f87171; margin: 0 0 20px 0;">⚠️ 加载超时</h2>
+                <p style="margin: 0 0 20px 0;">请按 F12 打开控制台查看错误详情</p>
+                <button onclick="location.reload()" style="padding: 15px 30px; font-size: 18px; background: #4ecdc4; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                  🔄 刷新页面
+                </button>
+                <button onclick="window.location.href=window.location.href.split('?')[0]+'?t='+Date.now()" style="padding: 15px 30px; font-size: 18px; background: #ff6b6b; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 10px;">
+                  ⚡ 强制刷新
+                </button>
+              </div>
+            `;
+          }
+        }
+      }, 5000);
+      
+      // 监听 Vue 应用加载
+      window.addEventListener('vue-app-mounted', function() {
+        console.log('[诊断] Vue 应用已挂载');
+        const loadingText = document.getElementById('loading-text');
+        const debugStatusEl = document.getElementById('debug-status');
+        
+        if (loadingText) {
+          loadingText.classList.add('hidden');
+        }
+        
+        if (debugStatusEl) {
+          debugStatusEl.textContent = 'Vue 已加载';
+          debugStatusEl.style.color = '#4ade80';
+        }
+      });
+    </script>
+    
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

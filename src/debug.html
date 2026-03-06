@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>调试页面</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #333;
+      color: white;
+    }
+    .test {
+      background: #667eea;
+      padding: 20px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .success {
+      color: #4ecdc4;
+    }
+    .error {
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 调试页面</h1>
+  
+  <div class="test">
+    <h2>静态 HTML 测试</h2>
+    <p>如果你能看到这行文字，说明静态 HTML 正常工作。</p>
+  </div>
+
+  <div class="test">
+    <h2>JavaScript 测试</h2>
+    <p id="js-test">正在测试 JavaScript...</p>
+  </div>
+
+  <div class="test">
+    <h2>Vue 加载测试</h2>
+    <p id="vue-test">正在测试 Vue...</p>
+  </div>
+
+  <div id="app">
+    <h2>Vue 应用挂载测试</h2>
+    <p>如果看到这行文字，说明 Vue 应用挂载成功。</p>
+  </div>
+
+  <script>
+    console.log('调试页面加载');
+    
+    // JavaScript 测试
+    try {
+      document.getElementById('js-test').innerHTML = '<span class="success">✅ JavaScript 正常工作</span>';
+      console.log('JavaScript 测试通过');
+    } catch (e) {
+      document.getElementById('js-test').innerHTML = '<span class="error">❌ JavaScript 测试失败: ' + e.message + '</span>';
+      console.error('JavaScript 测试失败:', e);
+    }
+
+    // Vue 加载测试
+    setTimeout(() => {
+      if (typeof Vue !== 'undefined') {
+        document.getElementById('vue-test').innerHTML = '<span class="success">✅ Vue 已加载 (v' + Vue.version + ')</span>';
+        console.log('Vue 已加载:', Vue.version);
+      } else {
+        document.getElementById('vue-test').innerHTML = '<span class="error">❌ Vue 未加载</span>';
+        console.error('Vue 未加载');
+      }
+    }, 100);
+
+    // 动态加载 Vue
+    if (typeof Vue === 'undefined') {
+      console.log('正在动态加载 Vue...');
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/vue@3/dist/vue.global.js';
+      script.onload = () => {
+        console.log('Vue 动态加载成功:', Vue.version);
+        document.getElementById('vue-test').innerHTML = '<span class="success">✅ Vue 动态加载成功 (v' + Vue.version + ')</span>';
+        
+        // 创建 Vue 应用
+        const { createApp } = Vue;
+        createApp({
+          template: '<div style="background: #4ecdc4; padding: 20px; margin: 10px 0; border-radius: 5px;"><h3>🎮 Vue 应用测试</h3><p>计数器: {{ count }}</p><button @click="count++">点击增加</button></div>',
+          data() {
+            return { count: 0 };
+          }
+        }).mount('#app');
+      };
+      document.head.appendChild(script);
+    }
+  </script>
+</body>
+</html>
